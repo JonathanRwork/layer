@@ -1,0 +1,112 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function getPrevCount(userId) {
+      let userDoc = get(/databases/$(database)/documents/users/$(userId)).data;
+      return ("wardrobeCount" in userDoc) ? userDoc.wardrobeCount : 0;
+    }
+    function getNextCount(userId) {
+      return getAfter(/databases/$(database)/documents/users/$(userId)).data.wardrobeCount;
+    }
+    function getMaxItems(userId) {
+      let userDoc = get(/databases/$(database)/documents/users/$(userId)).data;
+      let tier = ("subscriptionModel" in userDoc) ? userDoc.subscriptionModel : "Free";
+      return (tier == "Pro") ? 999999 : ((tier == "Plus") ? 100 : 20);
+    }
+
+    // Default: deny all
+    match /{document=**} {
+      allow read, write: if false;
+    }
+    
+    // Users can only access their own profile
+    match /users/{userId} {
+      allow read: if request.auth != null && request.auth.uid == userId;
+      allow create: if request.auth != null && request.auth.uid == userId
+                    && request.resource.data.uid == userId
+                    && request.resource.data.displayName is string
+                    && request.resource.data.displayName.size() > 0
+                    && request.resource.data.displayName.size() <= 100
+                    && (!("isOnboardingComplete" in request.resource.data) || request.resource.data.isOnboardingComplete is bool)
+                    && (!("wardrobeCount" in request.resource.data) || request.resource.data.wardrobeCount is int)
+                    && (!("subscriptionModel" in request.resource.data) || request.resource.data.subscriptionModel == 'Free');
+      allow update: if request.auth != null && request.auth.uid == userId
+                    && request.resource.data.uid == userId
+                    && request.resource.data.displayName is string
+                    && request.resource.data.displayName.size() > 0
+                    && request.resource.data.displayName.size() <= 100
+                    && (!("isOnboardingComplete" in request.resource.data) || request.resource.data.isOnboardingComplete is bool)
+                    && (!("wardrobeCount" in request.resource.data) || request.resource.data.wardrobeCount is int)
+                    && (!("subscriptionModel" in request.resource.data) || (
+                        "subscriptionModel" in resource.data && request.resource.data.subscriptionModel == resource.data.subscriptionModel
+                    ));
+      allow delete: if request.auth != null && request.auth.uid == userId;
+      
+      // Wardrobe items: users can only access their own
+      match /wardrobe/{itemId} {
+        allow read: if request.auth != null && request.auth.uid == userId;
+        allow create: if request.auth != null && request.auth.uid == userId
+                      && request.resource.data.keys().hasAll(['name', 'category', 'weatherType', 'icon'])
+                      && request.resource.data.name is string
+                      && request.resource.data.name.size() > 0
+                      && request.resource.data.name.size() <= 200
+                      && request.resource.data.category is string
+                      && request.resource.data.weatherType is string
+                      && request.resource.data.icon is string
+                      && (
+                        (
+                          request.resource.data.isSample == true &&
+                          getNextCount(userId) == getPrevCount(userId)
+                        ) ||
+                        (
+                          (!("isSample" in request.resource.data) || request.resource.data.isSample != true) &&
+                          getNextCount(userId) == getPrevCount(userId) + 1 &&
+                          getNextCount(userId) <= getMaxItems(userId)
+                        )
+                      );
+        allow update: if request.auth != null && request.auth.uid == userId
+                      && request.resource.data.name is string
+                      && request.resource.data.name.size() > 0
+                      && request.resource.data.name.size() <= 200
+                      && request.resource.data.category is string
+                      && request.resource.data.weatherType is string
+                      && request.resource.data.icon is string;
+        allow delete: if request.auth != null && request.auth.uid == userId
+                      && (
+                        !existsAfter(/databases/$(database)/documents/users/$(userId))
+                        || (
+                          resource.data.isSample == true &&
+                          getNextCount(userId) == getPrevCount(userId)
+                        )
+                        || (
+                          (!("isSample" in resource.data) || resource.data.isSample != true) &&
+                          getNextCount(userId) == getPrevCount(userId) - 1
+                        )
+                      );
+      }
+      
+      // Locations: users can only access their own
+      match /locations/{locationId} {
+        allow read: if request.auth != null && request.auth.uid == userId;
+        allow create: if request.auth != null && request.auth.uid == userId
+                      && request.resource.data.keys().hasAll(['id', 'name', 'latitude', 'longitude', 'isCurrentLocation'])
+                      && request.resource.data.id is string
+                      && request.resource.data.name is string
+                      && request.resource.data.name.size() > 0
+                      && request.resource.data.name.size() <= 200
+                      && request.resource.data.latitude is number
+                      && request.resource.data.longitude is number
+                      && request.resource.data.isCurrentLocation is bool;
+        allow update: if request.auth != null && request.auth.uid == userId
+                      && request.resource.data.id is string
+                      && request.resource.data.name is string
+                      && request.resource.data.name.size() > 0
+                      && request.resource.data.name.size() <= 200
+                      && request.resource.data.latitude is number
+                      && request.resource.data.longitude is number
+                      && request.resource.data.isCurrentLocation is bool;
+        allow delete: if request.auth != null && request.auth.uid == userId;
+      }
+    }
+  }
+}
