@@ -1290,35 +1290,67 @@ struct OnboardingView: View {
         let resizedImage = originalImage.resized(toMaxDimension: 512)
         
         Task {
-            do {
-                // Get extremely fast on-device classification as a fallback/first result
-                let localClassification = await LocalVisionService.shared.classifyImage(resizedImage)
+            // 1. Run local Apple Vision analysis first
+            let localResult = await LocalVisionService.shared.analyzeImageLocally(resizedImage)
+            
+            await MainActor.run {
+                self.clothingName = "\(localResult.color) \(localResult.type)"
+                self.detectedType = localResult.type
+                self.detectedColor = localResult.color
+                self.detectedBrand = localResult.brand
+                self.detectedLength = localResult.length
+                self.detectedPattern = localResult.pattern
                 
-                await MainActor.run {
-                    if let basicTag = localClassification {
-                        self.clothingName = "Apple Vision: \(basicTag.capitalized)"
-                        self.tags = [basicTag.capitalized]
-                        self.streamingText = LanguageManager.shared.selectedLanguage == .english 
-                            ? "Waiting for AI details..." 
-                            : "Warte auf KI-Details..."
+                var newTags: [String] = []
+                if !localResult.color.isEmpty { newTags.append(localResult.color) }
+                if !localResult.type.isEmpty { newTags.append(localResult.type) }
+                if !localResult.pattern.isEmpty && localResult.pattern != "Einfarbig" && localResult.pattern != "Solid" { newTags.append(localResult.pattern) }
+                if !localResult.brand.isEmpty && localResult.brand != "Unbekannt" && localResult.brand != "Unknown" { newTags.append(localResult.brand) }
+                if !localResult.length.isEmpty && localResult.length != "N/A" { newTags.append(localResult.length) }
+                
+                for tag in localResult.tags {
+                    if !newTags.contains(tag) && !tag.isEmpty {
+                        newTags.append(tag)
                     }
                 }
+                self.tags = newTags
                 
-                async let bgRemovalTask = ImageBackgroundRemover.removeBackground(from: resizedImage)
-                async let aiAnalysisTask = geminiService.analyzeClothingStreaming(
-                    image: resizedImage,
-                    onUpdate: { partialText in
-                        DispatchQueue.main.async {
-                            self.streamingText = partialText
-                        }
+                if let categoryEnum = ClothingCategory(rawValue: localResult.category) {
+                    self.selectedCategory = categoryEnum
+                }
+                
+                if let weatherEnum = WeatherSuitability(rawValue: localResult.weatherSuitability) {
+                    self.selectedWeather = weatherEnum
+                }
+                
+                self.streamingText = LanguageManager.shared.selectedLanguage == .english 
+                    ? "Local Analysis Complete. Refining with AI..." 
+                    : "Lokale Analyse fertig. Verfeinere mit KI..."
+            }
+            
+            // 2. Start background removal concurrently
+            async let bgRemovalTask = ImageBackgroundRemover.removeBackground(from: resizedImage)
+            
+            // 3. Start AI analysis concurrently
+            async let aiAnalysisTask = geminiService.analyzeClothingStreaming(
+                image: resizedImage,
+                onUpdate: { partialText in
+                    DispatchQueue.main.async {
+                        self.streamingText = partialText
                     }
-                )
-                
-                let (transparentImage, aiResult) = try await (bgRemovalTask, aiAnalysisTask)
-                
+                }
+            )
+            
+            // Fetch background removal first
+            let transparentImage = await bgRemovalTask
+            await MainActor.run {
+                self.inputImage = transparentImage ?? resizedImage
+            }
+            
+            // 4. Then wait for the AI analysis to finish
+            do {
+                let aiResult = try await aiAnalysisTask
                 await MainActor.run {
-                    self.inputImage = transparentImage ?? resizedImage
-                    
                     if let result = aiResult {
                         self.clothingName = "\(result.color) \(result.type)"
                         self.detectedType = result.type
@@ -1330,8 +1362,8 @@ struct OnboardingView: View {
                         var newTags: [String] = []
                         if !result.color.isEmpty { newTags.append(result.color) }
                         if !result.type.isEmpty { newTags.append(result.type) }
-                        if !result.pattern.isEmpty && result.pattern != "Einfarbig" { newTags.append(result.pattern) }
-                        if !result.brand.isEmpty && result.brand != "Unbekannt" { newTags.append(result.brand) }
+                        if !result.pattern.isEmpty && result.pattern != "Einfarbig" && result.pattern != "Solid" { newTags.append(result.pattern) }
+                        if !result.brand.isEmpty && result.brand != "Unbekannt" && result.brand != "Unknown" { newTags.append(result.brand) }
                         if !result.length.isEmpty && result.length != "N/A" { newTags.append(result.length) }
                         
                         for tag in result.tags {
@@ -1348,19 +1380,16 @@ struct OnboardingView: View {
                         if let weatherEnum = WeatherSuitability(rawValue: result.weatherSuitability) {
                             self.selectedWeather = weatherEnum
                         }
-                        
-                        isProcessingAndAnalyzing = false
-                        // Go to review screen automatically
-                        nextStep()
-                    } else {
-                        isProcessingAndAnalyzing = false
-                        apiError = "Fehler bei der KI-Analyse."
                     }
+                    isProcessingAndAnalyzing = false
+                    // Go to review screen automatically
+                    nextStep()
                 }
             } catch {
+                // AI Analysis failed in onboarding - silently proceed with local details!
                 await MainActor.run {
-                    apiError = error.localizedDescription
                     isProcessingAndAnalyzing = false
+                    nextStep()
                 }
             }
         }

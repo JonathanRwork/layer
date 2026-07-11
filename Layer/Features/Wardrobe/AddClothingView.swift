@@ -298,38 +298,66 @@ struct AddClothingView: View {
         streamingText = ""
         
         Task {
+            // 1. Run local Apple Vision analysis first
+            let localResult = await LocalVisionService.shared.analyzeImageLocally(originalImage)
+            
+            await MainActor.run {
+                self.name = "\(localResult.color) \(localResult.type)"
+                self.detectedType = localResult.type
+                self.detectedColor = localResult.color
+                self.detectedBrand = localResult.brand
+                self.detectedLength = localResult.length
+                self.detectedPattern = localResult.pattern
+                
+                var newTags: [String] = []
+                if !localResult.color.isEmpty { newTags.append(localResult.color) }
+                if !localResult.type.isEmpty { newTags.append(localResult.type) }
+                if !localResult.pattern.isEmpty && localResult.pattern != "Einfarbig" && localResult.pattern != "Solid" { newTags.append(localResult.pattern) }
+                if !localResult.brand.isEmpty && localResult.brand != "Unbekannt" && localResult.brand != "Unknown" { newTags.append(localResult.brand) }
+                if !localResult.length.isEmpty && localResult.length != "N/A" { newTags.append(localResult.length) }
+                
+                for tag in localResult.tags {
+                    if !newTags.contains(tag) && !tag.isEmpty {
+                        newTags.append(tag)
+                    }
+                }
+                self.tags = newTags
+                
+                if let categoryEnum = ClothingCategory(rawValue: localResult.category) {
+                    self.selectedCategory = categoryEnum
+                }
+                
+                if let weatherEnum = WeatherSuitability(rawValue: localResult.weatherSuitability) {
+                    self.selectedWeather = weatherEnum
+                }
+                
+                self.streamingText = LanguageManager.shared.selectedLanguage == .english
+                    ? "Local Analysis Complete. Refining with AI..."
+                    : "Lokale Analyse fertig. Verfeinere mit KI..."
+            }
+            
+            // 2. Start background removal concurrently
+            async let bgRemovalTask = ImageBackgroundRemover.removeBackground(from: originalImage)
+            
+            // 3. Start AI analysis concurrently
+            async let aiAnalysisTask = geminiService.analyzeClothingStreaming(
+                image: originalImage,
+                onUpdate: { partialText in
+                    DispatchQueue.main.async {
+                        self.streamingText = partialText
+                    }
+                }
+            )
+            
+            // Fetch background removal first
+            if let transparentImage = await bgRemovalTask {
+                await MainActor.run { self.inputImage = transparentImage }
+            } else {
+                await MainActor.run { self.inputImage = originalImage }
+            }
+            
+            // 4. Then wait for the AI analysis to finish
             do {
-                // Start AI analysis concurrently
-                async let aiAnalysisTask = geminiService.analyzeClothingStreaming(
-                    image: originalImage,
-                    onUpdate: { partialText in
-                        DispatchQueue.main.async {
-                            self.streamingText = partialText
-                        }
-                    }
-                )
-                
-                // Background removal can be quick, show it immediately
-                if let transparentImage = await ImageBackgroundRemover.removeBackground(from: originalImage) {
-                    await MainActor.run { self.inputImage = transparentImage }
-                } else {
-                    await MainActor.run { self.inputImage = originalImage }
-                }
-                
-                // Get extremely fast on-device classification as a fallback/first result
-                let localClassification = await LocalVisionService.shared.classifyImage(originalImage)
-                
-                await MainActor.run {
-                    if let basicTag = localClassification {
-                        self.name = "Apple Vision: \(basicTag.capitalized)"
-                        self.tags = [basicTag.capitalized]
-                        self.streamingText = LanguageManager.shared.selectedLanguage == .english 
-                            ? "Waiting for AI details..." 
-                            : "Warte auf KI-Details..."
-                    }
-                }
-                
-                // Then wait for the AI analysis to finish
                 let aiResult = try await aiAnalysisTask
                 
                 await MainActor.run {
@@ -344,8 +372,8 @@ struct AddClothingView: View {
                         var newTags: [String] = []
                         if !result.color.isEmpty { newTags.append(result.color) }
                         if !result.type.isEmpty { newTags.append(result.type) }
-                        if !result.pattern.isEmpty && result.pattern != "Einfarbig" { newTags.append(result.pattern) }
-                        if !result.brand.isEmpty && result.brand != "Unbekannt" { newTags.append(result.brand) }
+                        if !result.pattern.isEmpty && result.pattern != "Einfarbig" && result.pattern != "Solid" { newTags.append(result.pattern) }
+                        if !result.brand.isEmpty && result.brand != "Unbekannt" && result.brand != "Unknown" { newTags.append(result.brand) }
                         if !result.length.isEmpty && result.length != "N/A" { newTags.append(result.length) }
                         
                         for tag in result.tags {
@@ -367,10 +395,13 @@ struct AddClothingView: View {
                     HapticHelper.triggerSuccess()
                 }
             } catch {
+                // Non-blocking fallback: keep local Apple Vision details and just finish
                 await MainActor.run {
-                    apiError = error.localizedDescription
+                    self.streamingText = LanguageManager.shared.selectedLanguage == .english
+                        ? "AI offline. Saved with Local Apple Vision details."
+                        : "KI offline. Mit lokalen Apple Vision Details gespeichert."
                     isProcessingAndAnalyzing = false
-                    HapticHelper.triggerError()
+                    HapticHelper.triggerSuccess() // Success because local details are complete
                 }
             }
         }

@@ -12,6 +12,7 @@
 		8473C9FC2A411546565EE840 /* FirebaseAnalytics in Frameworks */ = {isa = PBXBuildFile; productRef = BBB814AE230770238725B7C5 /* FirebaseAnalytics */; };
 		A631CD0540DBE09ADC14E2B2 /* FirebaseCrashlytics in Frameworks */ = {isa = PBXBuildFile; productRef = 9B5C7054BBF0685AD2CCFCD2 /* FirebaseCrashlytics */; };
 		ABC3C9B62FE06EA000E13611 /* (null) in Frameworks */ = {isa = PBXBuildFile; };
+		ABD7E6AF2FFFF4EA00549D87 /* AppAuth in Frameworks */ = {isa = PBXBuildFile; productRef = ABD7E6AE2FFFF4EA00549D87 /* AppAuth */; };
 		ABEB6B2D2FCE2611009C1DCB /* FirebaseAILogic in Frameworks */ = {isa = PBXBuildFile; productRef = ABEB6B2C2FCE2611009C1DCB /* FirebaseAILogic */; };
 		ABEB6B2F2FCE2611009C1DCB /* FirebaseAuth in Frameworks */ = {isa = PBXBuildFile; productRef = ABEB6B2E2FCE2611009C1DCB /* FirebaseAuth */; };
 		ABEB6B312FCE2611009C1DCB /* FirebaseCore in Frameworks */ = {isa = PBXBuildFile; productRef = ABEB6B302FCE2611009C1DCB /* FirebaseCore */; };
@@ -41,7 +42,7 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
-		AB34B8D92F965D63002547FF /* Layer.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Layer.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		AB34B8D92F965D63002547FF /* Layer: Dein KI-Kleiderschrank.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "Layer: Dein KI-Kleiderschrank.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 		AB34B8E62F965D64002547FF /* LayerTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = LayerTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		AB34B8F02F965D64002547FF /* LayerUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = LayerUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		ABEB6B3B2FCE26A0009C1DCB /* GoogleService-Info-5.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "GoogleService-Info-5.plist"; sourceTree = "<group>"; };
@@ -82,6 +83,7 @@
 				8473C9FC2A411546565EE840 /* FirebaseAnalytics in Frameworks */,
 				A631CD0540DBE09ADC14E2B2 /* FirebaseCrashlytics in Frameworks */,
 				79CA3CA72FB7040E98B13426 /* FirebaseFunctions in Frameworks */,
+				ABD7E6AF2FFFF4EA00549D87 /* AppAuth in Frameworks */,
 				518381851539287013681F08 /* FirebaseAppCheck in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -117,7 +119,7 @@
 		AB34B8DA2F965D63002547FF /* Products */ = {
 			isa = PBXGroup;
 			children = (
-				AB34B8D92F965D63002547FF /* Layer.app */,
+				AB34B8D92F965D63002547FF /* Layer: Dein KI-Kleiderschrank.app */,
 				AB34B8E62F965D64002547FF /* LayerTests.xctest */,
 				AB34B8F02F965D64002547FF /* LayerUITests.xctest */,
 			);
@@ -157,9 +159,10 @@
 				9B5C7054BBF0685AD2CCFCD2 /* FirebaseCrashlytics */,
 				42896998279165853B91B9AD /* FirebaseFunctions */,
 				14C4F96440715F32C31E7DF9 /* FirebaseAppCheck */,
+				ABD7E6AE2FFFF4EA00549D87 /* AppAuth */,
 			);
 			productName = Layer;
-			productReference = AB34B8D92F965D63002547FF /* Layer.app */;
+			productReference = AB34B8D92F965D63002547FF /* Layer: Dein KI-Kleiderschrank.app */;
 			productType = "com.apple.product-type.application";
 		};
 		AB34B8E52F965D64002547FF /* LayerTests */ = {
@@ -239,6 +242,7 @@
 			packageReferences = (
 				ABEB6B2B2FCE2611009C1DCB /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */,
 				ABEB6B362FCE2629009C1DCB /* XCRemoteSwiftPackageReference "GoogleSignIn-iOS" */,
+				ABD7E6AD2FFFF4EA00549D87 /* XCRemoteSwiftPackageReference "AppAuth-iOS" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = AB34B8DA2F965D63002547FF /* Products */;
@@ -396,7 +400,9 @@
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = iphoneos;
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SUPPORTED_PLATFORMS = "iphonesimulator iphoneos";
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 			};
@@ -453,7 +459,9 @@
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
+				SDKROOT = iphoneos;
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SUPPORTED_PLATFORMS = "iphonesimulator iphoneos";
 				SWIFT_COMPILATION_MODE = wholemodule;
 			};
 			name = Release;
@@ -495,7 +503,7 @@
 				MARKETING_VERSION = 1.0;
 				OTHER_LDFLAGS = "-ObjC";
 				PRODUCT_BUNDLE_IDENTIFIER = de.jbrapp.layer;
-				PRODUCT_NAME = "$(TARGET_NAME)";
+				PRODUCT_NAME = "Layer: Dein KI-Kleiderschrank";
 				REGISTER_APP_GROUPS = YES;
 				SDKROOT = auto;
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
@@ -547,7 +555,7 @@
 				MARKETING_VERSION = 1.0;
 				OTHER_LDFLAGS = "-ObjC";
 				PRODUCT_BUNDLE_IDENTIFIER = de.jbrapp.layer;
-				PRODUCT_NAME = "$(TARGET_NAME)";
+				PRODUCT_NAME = "Layer: Dein KI-Kleiderschrank";
 				REGISTER_APP_GROUPS = YES;
 				SDKROOT = auto;
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
@@ -710,6 +718,14 @@
 /* End XCConfigurationList section */
 
 /* Begin XCRemoteSwiftPackageReference section */
+		ABD7E6AD2FFFF4EA00549D87 /* XCRemoteSwiftPackageReference "AppAuth-iOS" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/openid/AppAuth-iOS.git";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 2.1.0;
+			};
+		};
 		ABEB6B2B2FCE2611009C1DCB /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */ = {
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/firebase/firebase-ios-sdk";
@@ -748,6 +764,11 @@
 			isa = XCSwiftPackageProductDependency;
 			package = ABEB6B2B2FCE2611009C1DCB /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
 			productName = FirebaseCrashlytics;
+		};
+		ABD7E6AE2FFFF4EA00549D87 /* AppAuth */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = ABD7E6AD2FFFF4EA00549D87 /* XCRemoteSwiftPackageReference "AppAuth-iOS" */;
+			productName = AppAuth;
 		};
 		ABEB6B2C2FCE2611009C1DCB /* FirebaseAILogic */ = {
 			isa = XCSwiftPackageProductDependency;
