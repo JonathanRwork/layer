@@ -19,10 +19,10 @@ class SubscriptionManager: NSObject, ObservableObject {
     private var cancellables = Set<AnyCancellable>()
     
     private let productIDs = [
-        "subscription_monthly_plus",
-        "subscription_yearly_plus",
-        "subscription_monthly_pro",
-        "subscription_yearly_pro"
+        "de.jbrapp.layer.subscription_monthly_plus",
+        "de.jbrapp.layer.subscription_yearly_plus",
+        "de.jbrapp.layer.subscription_monthly_pro",
+        "de.jbrapp.layer.subscription_yearly_pro"
     ]
     
     private override init() {
@@ -167,9 +167,9 @@ class SubscriptionManager: NSObject, ObservableObject {
             do {
                 let transaction = try checkVerified(result)
                 switch transaction.productID {
-                case "subscription_monthly_pro", "subscription_yearly_pro":
+                case "de.jbrapp.layer.subscription_monthly_pro", "de.jbrapp.layer.subscription_yearly_pro":
                     hasPro = true
-                case "subscription_monthly_plus", "subscription_yearly_plus":
+                case "de.jbrapp.layer.subscription_monthly_plus", "de.jbrapp.layer.subscription_yearly_plus":
                     hasPlus = true
                 default:
                     break

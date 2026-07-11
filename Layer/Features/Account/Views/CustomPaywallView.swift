@@ -122,7 +122,7 @@ struct CustomPaywallView: View {
                             }
                             
                             HStack(alignment: .bottom, spacing: 4) {
-                                let priceId = isYearly ? "subscription_yearly_plus" : "subscription_monthly_plus"
+                                let priceId = isYearly ? "de.jbrapp.layer.subscription_yearly_plus" : "de.jbrapp.layer.subscription_monthly_plus"
                                 let priceVal = getPriceString(for: priceId, fallback: isYearly ? "39,99 €" : "3,99 €")
                                 Text(priceVal)
                                     .font(.system(size: 22, weight: .bold))
@@ -166,7 +166,7 @@ struct CustomPaywallView: View {
                             }
                             
                             HStack(alignment: .bottom, spacing: 4) {
-                                let priceId = isYearly ? "subscription_yearly_pro" : "subscription_monthly_pro"
+                                let priceId = isYearly ? "de.jbrapp.layer.subscription_yearly_pro" : "de.jbrapp.layer.subscription_monthly_pro"
                                 let priceVal = getPriceString(for: priceId, fallback: isYearly ? "99,99 €" : "9,99 €")
                                 Text(priceVal)
                                     .font(.system(size: 22, weight: .bold))
@@ -273,9 +273,9 @@ struct CustomPaywallView: View {
         let identifier: String
         switch selectedTier {
         case .plus:
-            identifier = isYearly ? "subscription_yearly_plus" : "subscription_monthly_plus"
+            identifier = isYearly ? "de.jbrapp.layer.subscription_yearly_plus" : "de.jbrapp.layer.subscription_monthly_plus"
         case .pro:
-            identifier = isYearly ? "subscription_yearly_pro" : "subscription_monthly_pro"
+            identifier = isYearly ? "de.jbrapp.layer.subscription_yearly_pro" : "de.jbrapp.layer.subscription_monthly_pro"
         }
         
         guard let product = subManager.product(for: identifier) else {

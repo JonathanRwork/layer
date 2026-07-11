@@ -77,7 +77,7 @@
               "locale" : "de"
             }
           ],
-          "productID" : "subscription_monthly_plus",
+          "productID" : "de.jbrapp.layer.subscription_monthly_plus",
           "recurringSubscriptionPeriod" : "P1M",
           "referenceName" : "Plus Monthly",
           "subscriptionGroupID" : "7E8F9A0B",
@@ -134,7 +134,7 @@
               "locale" : "de"
             }
           ],
-          "productID" : "subscription_yearly_plus",
+          "productID" : "de.jbrapp.layer.subscription_yearly_plus",
           "recurringSubscriptionPeriod" : "P1Y",
           "referenceName" : "Plus Yearly",
           "subscriptionGroupID" : "7E8F9A0B",
@@ -178,7 +178,7 @@
               "locale" : "de"
             }
           ],
-          "productID" : "subscription_monthly_pro",
+          "productID" : "de.jbrapp.layer.subscription_monthly_pro",
           "recurringSubscriptionPeriod" : "P1M",
           "referenceName" : "Pro Monthly",
           "subscriptionGroupID" : "7E8F9A0B",
@@ -235,7 +235,7 @@
               "locale" : "de"
             }
           ],
-          "productID" : "subscription_yearly_pro",
+          "productID" : "de.jbrapp.layer.subscription_yearly_pro",
           "recurringSubscriptionPeriod" : "P1Y",
           "referenceName" : "Pro Yearly",
           "subscriptionGroupID" : "7E8F9A0B",
