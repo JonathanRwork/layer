@@ -104,6 +104,9 @@ class AuthService: ObservableObject {
         
         // Create user document in Firestore
         try await syncUserProfile(uid: user.uid, displayName: displayName)
+        
+        // Automatically send email verification upon signup
+        try? await user.sendEmailVerification()
     }
     
     func signInAnonymously() async throws {

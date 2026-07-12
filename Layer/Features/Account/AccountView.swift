@@ -142,6 +142,17 @@ struct AccountView: View {
                 if let user = AuthService.shared.currentUser, let name = user.displayName {
                     displayName = name
                 }
+                
+                // Automatically reload user status from Firebase to check if email was verified in the background
+                Task {
+                    do {
+                        try await AuthService.shared.currentUser?.reload()
+                        // Force UI refresh by re-assigning the current user
+                        AuthService.shared.currentUser = Auth.auth().currentUser
+                    } catch {
+                        print("Failed to auto-reload user: \(error.localizedDescription)")
+                    }
+                }
             }
         }
         .clearHostingBackground()

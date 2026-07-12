@@ -93,6 +93,7 @@ struct ProfileHeaderView: View {
                                     } else {
                                         Button {
                                             hapticFeedback(.medium)
+                                            verificationError = nil
                                             Task {
                                                 do {
                                                     try await user.sendEmailVerification()
@@ -132,6 +133,18 @@ struct ProfileHeaderView: View {
                                             .animation(isReloading ? .linear(duration: 1).repeatForever(autoreverses: false) : .default, value: isReloading)
                                     }
                                 }
+                            }
+                            
+                            if let errorMsg = verificationError {
+                                Text(errorMsg)
+                                    .font(.system(size: 10))
+                                    .foregroundColor(.red)
+                                    .padding(.top, 2)
+                            } else if verificationSent {
+                                Text("Verifizierungs-E-Mail gesendet! Bitte prüfe dein Postfach.".localized)
+                                    .font(.system(size: 10))
+                                    .foregroundColor(.green)
+                                    .padding(.top, 2)
                             }
                         }
                     }
