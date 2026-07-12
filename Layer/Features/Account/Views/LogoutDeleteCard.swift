@@ -1,4 +1,5 @@
 import SwiftUI
+import FirebaseAuth
 
 struct LogoutDeleteCard: View {
     let wardrobeViewModel: WardrobeViewModel
@@ -93,11 +94,24 @@ struct LogoutDeleteCard: View {
      private func logoutAction() {
         let generator = UINotificationFeedbackGenerator()
         generator.notificationOccurred(.success)
+        let currentUid = AuthService.shared.currentUser?.uid
         do {
             try AuthService.shared.logout()
             wardrobeViewModel.clearLocalData()
+            resetUserLocalData(uid: currentUid)
+            
+            // Reset state bindings immediately
             displayName = "Jonathan"
             password = "password123"
+            outfitStylePreference = "Regular"
+            subscriptionModel = "Pro"
+            
+            headSensitivity = .neutral
+            armsSensitivity = .neutral
+            torsoSensitivity = .neutral
+            pelvisSensitivity = .neutral
+            legsSensitivity = .neutral
+            feetSensitivity = .neutral
         } catch {
             #if DEBUG
             print("Failed to sign out: \(error.localizedDescription)")
@@ -108,11 +122,15 @@ struct LogoutDeleteCard: View {
     private func deleteAccountAction() {
         let generator = UINotificationFeedbackGenerator()
         generator.notificationOccurred(.success)
+        let currentUid = AuthService.shared.currentUser?.uid
         
         Task {
             do {
                 try await AuthService.shared.deleteAccount()
                 wardrobeViewModel.clearLocalData()
+                resetUserLocalData(uid: currentUid)
+                
+                // Reset state bindings immediately
                 displayName = "Jonathan"
                 password = "password123"
                 outfitStylePreference = "Regular"
@@ -130,6 +148,34 @@ struct LogoutDeleteCard: View {
                 #endif
             }
         }
+    }
+    
+    private func resetUserLocalData(uid: String?) {
+        let keys = [
+            "displayName",
+            "outfitStylePreference",
+            "subscriptionModel",
+            "bodyTemp_headNeckShoulders",
+            "bodyTemp_armsUnderarms",
+            "bodyTemp_chestBackBelly",
+            "bodyTemp_buttIntimate",
+            "bodyTemp_thighCalf",
+            "bodyTemp_footSoleHeel",
+            "cachedAIClothingAdvice",
+            "cachedAIClothingAdviceDate",
+            "outfitCreationsLastDate",
+            "outfitCreationsCount_today",
+            "wardrobeAddLastDate",
+            "wardrobeAddCount_today",
+            "subway_surfer_highscore"
+        ]
+        for key in keys {
+            UserDefaults.standard.removeObject(forKey: key)
+        }
+        if let uid = uid {
+            UserDefaults.standard.removeObject(forKey: "starterInitialized_\(uid)")
+        }
+        UserDefaults.standard.synchronize()
     }
     
     private func hapticFeedback(_ style: UIImpactFeedbackGenerator.FeedbackStyle) {
