@@ -698,7 +698,7 @@ struct OnboardingView: View {
     // Slide 7: Sign Up / Sign In (Konto erstellen oder Anmelden)
     private var slideAuthAccount: some View {
         VStack(spacing: 0) {
-            if let user = authService.currentUser {
+            if let user = authService.currentUser, !user.isAnonymous {
                 VStack(spacing: 20) {
                     Text("ANGEMELDET".localized)
                         .font(.system(size: 16, weight: .bold, design: .monospaced))

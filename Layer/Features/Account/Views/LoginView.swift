@@ -457,23 +457,6 @@ struct LoginView: View {
                              )
                          }
                          .disabled(isLoading)
-                        
-                        // Guest mode
-                        Button(action: handleGuestSignIn) {
-                            Text("Als Gast fortfahren".localized)
-                                .font(.system(size: 13, weight: .bold, design: .monospaced))
-                                .foregroundColor(.white.opacity(0.8))
-                                .frame(maxWidth: .infinity)
-                                .frame(height: 46)
-                                .background(
-                                    ZStack {
-                                        Color(white: 0.05)
-                                        SketchyRectangle(wobble: 1.1, overshoot: 5)
-                                            .stroke(Color.cyan.sketchTinted().opacity(0.6), lineWidth: 1)
-                                    }
-                                )
-                        }
-                        .disabled(isLoading)
                     }
                     .padding(.horizontal, 16)
                     .padding(.bottom, 40)
@@ -532,25 +515,7 @@ struct LoginView: View {
         }
     }
     
-    private func handleGuestSignIn() {
-        isLoading = true
-        errorMessage = nil
-        successMessage = nil
-        
-        Task {
-            do {
-                try await authService.signInAnonymously()
-                isLoading = false
-                if dismissOnSuccess {
-                    dismiss()
-                }
-            } catch {
-                isLoading = false
-                errorMessage = error.localizedDescription
-            }
-        }
-    }
-    
+
     private func handlePasswordReset() {
         guard !email.isEmpty else {
             errorMessage = "Bitte gib zuerst deine E-Mail-Adresse ein.".localized
